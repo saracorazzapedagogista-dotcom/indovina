@@ -1,0 +1,1167 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>COSTRUISCI LA FRASE IN CAA</title>
+  <style>
+    :root{--b:#111;--g:#666;--line:#e7e7e7;--chip:#f6f6f6;--ok:#0b6;--warn:#c60;}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:16px;color:var(--b);background:#fff;}
+    .wrap{max-width:1180px;margin:0 auto;}
+    h1{font-size:18px;margin:0 0 10px;font-weight:1000;letter-spacing:.2px;text-transform:uppercase;}
+    .card{border:1px solid var(--line);border-radius:18px;padding:12px;background:#fff;}
+    .topbar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;margin-bottom:10px;}
+    .btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:900;text-transform:uppercase;}
+    .btn.secondary{background:var(--chip);}
+    .btn:disabled{opacity:.45;cursor:not-allowed;}
+    .btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+    .q{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:999px;padding:10px 12px;background:#fff;font-weight:900;text-transform:uppercase;}
+    .dot{width:10px;height:10px;border-radius:99px;background:var(--warn);}
+    .dot.ok{background:var(--ok);}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px;}
+    @media (max-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+    @media (max-width:520px){.grid{grid-template-columns:1fr;}}
+    .opt{border:1px solid var(--line);border-radius:16px;padding:10px;background:#fff;cursor:pointer;display:flex;gap:10px;align-items:center;min-height:78px;}
+    .opt:hover{background:#fafafa;}
+    .opt.sel{outline:3px solid rgba(0,0,0,.10);background:var(--chip);}
+    .pic{width:56px;height:56px;border-radius:12px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto;}
+    .pic img{width:100%;height:100%;object-fit:contain;}
+    .lbl{font-weight:1000;font-size:14px;line-height:1.05;letter-spacing:.3px;text-transform:uppercase;}
+    .hint{font-size:12px;color:var(--g);margin:8px 0 0;line-height:1.4;}
+    .strip{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border:1px dashed var(--line);border-radius:18px;padding:12px;background:#fff;margin-top:10px;}
+    .token{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:8px 10px;background:#fff;min-height:56px;}
+    .tPic{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);overflow:hidden;display:flex;align-items:center;justify-content:center;background:#fff;}
+    .tPic img{width:100%;height:100%;object-fit:contain;}
+    .tLbl{font-weight:1000;font-size:13px;letter-spacing:.3px;text-transform:uppercase;}
+    .sentence{margin-top:10px;font-size:16px;line-height:1.35;font-weight:1000;border:1px solid var(--line);border-radius:18px;padding:12px;background:#fff;text-transform:uppercase;}
+    .meta{font-size:12px;color:var(--g);margin-top:6px;}
+    .err{color:#b00;font-size:12px;margin-top:8px;}
+    .hide{display:none;}
+
+    .controlsTop{display:flex;gap:8px;flex-wrap:wrap;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px;background:#fff;margin-top:10px;}
+    select{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;font-weight:900;text-transform:uppercase;max-width:520px;}
+
+    .speakBox{
+      margin-top:10px;border:2px solid rgba(0,0,0,.10);border-radius:16px;padding:12px;background:#fff;
+      display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+    }
+    .speakTitle{font-weight:1000;text-transform:uppercase;letter-spacing:.3px;display:flex;gap:8px;align-items:center;}
+    .speakActions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+    .btn.big{padding:12px 14px;border-radius:14px;font-size:14px;}
+
+    .saveZone{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;}
+    .savedGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px;}
+    @media (max-width:860px){.savedGrid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+    @media (max-width:520px){.savedGrid{grid-template-columns:1fr;}}
+    .thumb{border:1px solid var(--line);border-radius:16px;padding:10px;background:#fff;}
+    .thumb img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:#fff;}
+    .thumb .cap{margin-top:8px;font-size:12px;color:var(--g);text-transform:uppercase;font-weight:900;line-height:1.25;}
+
+    .footerLegal{margin-top:16px;border-top:1px solid var(--line);padding-top:10px;font-size:12px;color:#333;line-height:1.35;}
+    .footerLegal a{color:#111;text-decoration:underline;font-weight:900;}
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div><h1>COSTRUISCI LA FRASE IN CAA</h1></div>
+      <div class="btnrow">
+        <button class="btn secondary" id="btnBack" type="button" disabled>INDIETRO</button>
+        <button class="btn secondary hide" id="btnSkipOther" type="button">SALTA</button>
+        <button class="btn secondary hide" id="btnSkipWhen" type="button">SALTA</button>
+        <button class="btn secondary" id="btnReset" type="button">RESET</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="controlsTop" aria-label="Lingua e voce">
+        <span class="meta" style="margin:0;font-weight:900;text-transform:uppercase;color:#111;">LINGUA:</span>
+        <select id="langSelect" aria-label="Seleziona lingua"></select>
+
+        <span class="meta" style="margin:0;font-weight:900;text-transform:uppercase;color:#111;">VOCE:</span>
+        <select id="voiceSelect" aria-label="Seleziona voce"></select>
+
+        <button class="btn secondary" id="btnTestVoice" type="button">PROVA</button>
+      </div>
+
+      <div class="q"><span class="dot" id="qdot"></span><span id="qtext">CHI?</span></div>
+
+      <div class="strip" id="strip" aria-label="Striscia frase"></div>
+      <div class="sentence" id="sentence">SCEGLI: CHI?</div>
+      <div class="meta" id="tenseInfo"></div>
+      <div class="err hide" id="err"></div>
+
+      <div class="speakBox" aria-label="Sezione lettura e PNG">
+        <div class="speakTitle">🔊 LETTURA (ITALIANO)</div>
+        <div class="speakActions">
+          <button class="btn big" id="btnSpeak" type="button" disabled>LEGGI</button>
+          <button class="btn big" id="btnSavePng" type="button" disabled>🖼️ SALVA PNG</button>
+        </div>
+      </div>
+
+      <div class="grid" id="grid"></div>
+      <p class="hint" id="hint"></p>
+
+      <div class="saveZone">
+        <div class="btnrow">
+          <span class="meta">SALVATE: <b id="savedCount">0</b></span>
+          <button class="btn secondary" id="btnClearSaved" type="button" disabled>CANCELLA SALVATE</button>
+        </div>
+        <div class="savedGrid" id="savedGrid"></div>
+      </div>
+
+      <div class="footerLegal" id="legalFooter">
+        <div>
+          <b>Copyright:</b> © 2026 Sara Corazza
+          (<a href="https://www.saracorazza.com" target="_blank" rel="noopener">www.saracorazza.com</a>)
+          – Pedagogista. Uso educativo. Vietata la riproduzione e la redistribuzione non autorizzata.
+        </div>
+        <div style="margin-top:6px;">
+          <b>ARASAAC:</b> Pittogrammi © ARASAAC
+          (<a href="http://www.arasaac.org" target="_blank" rel="noopener">http://www.arasaac.org</a>),
+          autore Sergio Palao, licenza CC BY-NC-SA, proprietà del Governo di Aragona.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+function speakOf(item){ return (item && item.speak) ? item.speak : null; }
+function stopSpeaking(){ try{ window.speechSynthesis?.cancel(); }catch(e){} }
+function el(tag, attrs={}, children=[]){
+  const n=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs)){
+    if(k==="class") n.className=v;
+    else if(k==="html") n.innerHTML=v;
+    else n.setAttribute(k,v);
+  }
+  for(const c of children) n.appendChild(c);
+  return n;
+}
+
+/* =========================
+   DATI (SOGGETTI / VERBI / OGGETTI)
+   ========================= */
+const SUBJECTS = [
+  { key:"IO", label:"IO", term:"io", speak:"io", person:1, gender:"f", number:"S" },
+  { key:"TU", label:"TU", term:"tu", speak:"tu", person:2, gender:"m", number:"S" },
+  { key:"NOI", label:"NOI", term:"noi", speak:"noi", person:1, gender:"m", number:"P" },
+
+  { key:"MIAFAMIGLIA", label:"LA MIA FAMIGLIA", term:"famiglia", speak:"la mia famiglia", person:3, gender:"f", number:"S" },
+
+  { key:"MAMMA", label:"MIA MAMMA", term:"mamma", speak:"mia mamma", person:3, gender:"f", number:"S" },
+  { key:"PAPA", label:"MIO PAPÀ", term:"papa", speak:"mio papà", person:3, gender:"m", number:"S" },
+  { key:"FRATELLO", label:"MIO FRATELLO", term:"fratello", speak:"mio fratello", person:3, gender:"m", number:"S" },
+  { key:"SORELLA", label:"MIA SORELLA", term:"sorella", speak:"mia sorella", person:3, gender:"f", number:"S" },
+
+  { key:"NONNI", label:"I MIEI NONNI", term:"nonni", speak:"i miei nonni", person:3, gender:"m", number:"P" },
+  { key:"NONNA", label:"LA MIA NONNA", term:"nonna", speak:"la mia nonna", person:3, gender:"f", number:"S" },
+  { key:"NONNO", label:"IL MIO NONNO", term:"nonno", speak:"il mio nonno", person:3, gender:"m", number:"S" },
+  { key:"ZII", label:"I MIEI ZII", term:"zio", speak:"i miei zii", person:3, gender:"m", number:"P" },
+  { key:"CUGINI", label:"I MIEI CUGINI", term:"cugini", speak:"i miei cugini", person:3, gender:"m", number:"P" },
+
+  { key:"BAMBINO", label:"IL BAMBINO", term:"bambino", speak:"il bambino", person:3, gender:"m", number:"S" },
+  { key:"BAMBINA", label:"LA BAMBINA", term:"bambina", speak:"la bambina", person:3, gender:"f", number:"S" },
+
+  { key:"INSEGNANTE", label:"L'INSEGNANTE", term:"insegnante", speak:"l'insegnante", person:3, gender:"m", number:"S" },
+  { key:"EDUCATRICE", label:"L'EDUCATRICE", term:"educatrice", speak:"l'educatrice", person:3, gender:"f", number:"S" }
+];
+
+const WITH_WHO = [
+  { key:"MAMMA", label:"CON LA MAMMA", term:"mamma", speak:"con la mamma" },
+  { key:"PAPA", label:"CON IL PAPÀ", term:"papa", speak:"con il papà" },
+  { key:"FRATELLO", label:"CON IL FRATELLO", term:"fratello", speak:"con il fratello" },
+  { key:"SORELLA", label:"CON LA SORELLA", term:"sorella", speak:"con la sorella" },
+  { key:"NONNI", label:"CON I NONNI", term:"nonni", speak:"con i nonni" },
+  { key:"AMICI", label:"CON GLI AMICI", term:"amici", speak:"con gli amici" },
+  { key:"INSEGNANTE", label:"CON L'INSEGNANTE", term:"insegnante", speak:"con l'insegnante" }
+];
+
+const VERBS_ALL = [
+  { key:"ANDARE", type:"INTR", label:"VA", term:"andare", speak:"andare",
+    pres:{1:"VADO",2:"VAI",3:"VA"},
+    past:{aux:"essere", part:"ANDAT"},
+    fut:{1:"ANDRÒ",2:"ANDRAI",3:"ANDRÀ"},
+    objectSet:"PLACES_ALL"
+  },
+  { key:"PARTIRE", type:"INTR", label:"PARTE", term:"partire", speak:"partire",
+    pres:{1:"PARTO",2:"PARTI",3:"PARTE"},
+    past:{aux:"essere", part:"PARTIT"},
+    fut:{1:"PARTIRÒ",2:"PARTIRAI",3:"PARTIRÀ"},
+    objectSet:"PLACES_ALL"
+  },
+  { key:"TORNARE", type:"INTR", label:"TORNA", term:"tornare", speak:"tornare",
+    pres:{1:"TORNO",2:"TORNI",3:"TORNA"},
+    past:{aux:"essere", part:"TORNAT"},
+    fut:{1:"TORNERÒ",2:"TORNERAI",3:"TORNERÀ"},
+    objectSet:"PLACES_ALL"
+  },
+  { key:"VIAGGIARE", type:"INTR", label:"VIAGGIA", term:"viaggiare", speak:"viaggiare",
+    pres:{1:"VIAGGIO",2:"VIAGGI",3:"VIAGGIA"},
+    past:{aux:"avere", part:"VIAGGIAT"},
+    fut:{1:"VIAGGERÒ",2:"VIAGGERAI",3:"VIAGGERÀ"},
+    objectSet:"MEZZI_TRASPORTO"
+  },
+  { key:"VEDERE", type:"TRANS", label:"VEDE", term:"vedere", speak:"vedere",
+    pres:{1:"VEDO",2:"VEDI",3:"VEDE"},
+    past:{aux:"avere", part:"VIST"},
+    fut:{1:"VEDRÒ",2:"VEDRAI",3:"VEDRÀ"},
+    objectSet:"COSA_VEDO"
+  },
+  { key:"FARE", type:"TRANS", label:"FA", term:"fare", speak:"fare",
+    pres:{1:"FACCIO",2:"FAI",3:"FA"},
+    past:{aux:"avere", part:"FATT"},
+    fut:{1:"FARÒ",2:"FARAI",3:"FARÀ"},
+    objectSet:"COSA_FACCIO"
+  },
+  { key:"GIOCARE", type:"INTR", label:"GIOCA", term:"giocare", speak:"giocare",
+    pres:{1:"GIOCO",2:"GIOCHI",3:"GIOCA"},
+    past:{aux:"avere", part:"GIOCAT"},
+    fut:{1:"GIOCHERÒ",2:"GIOCHERAI",3:"GIOCHERÀ"},
+    objectSet:"GIOCHI"
+  },
+  { key:"NUOTARE", type:"INTR", label:"NUOTA", term:"nuotare", speak:"nuotare",
+    pres:{1:"NUOTO",2:"NUOTI",3:"NUOTA"},
+    past:{aux:"avere", part:"NUOTAT"},
+    fut:{1:"NUOTERÒ",2:"NUOTERAI",3:"NUOTERÀ"},
+    objectSet:"DOVE_ACQUA"
+  },
+  { key:"MANGIARE", type:"TRANS", label:"MANGIA", term:"mangiare", speak:"mangiare",
+    pres:{1:"MANGIO",2:"MANGI",3:"MANGIA"},
+    past:{aux:"avere", part:"MANGIAT"},
+    fut:{1:"MANGERÒ",2:"MANGERAI",3:"MANGERÀ"},
+    objectSet:"CIBI_VACANZA"
+  },
+  { key:"ESSERE", type:"COP", label:"È", term:"essere", speak:"essere",
+    pres:{1:"SONO",2:"SEI",3:"È"},
+    past:{aux:"copula", form:{1:"ERO",2:"ERI",3:"ERA"}},
+    fut:{1:"SARÒ",2:"SARAI",3:"SARÀ"},
+    objectSet:"PREDICATES"
+  }
+];
+
+/* ====== LUOGHI + OGGETTI VACANZE ====== */
+const PLACES_BASE = [
+  // scuola/casa
+  { key:"SCUOLA", base:"SCUOLA", term:"scuola", speak:"scuola", gender:"f" },
+  { key:"CASA", base:"CASA", term:"casa", speak:"casa", gender:"f" },
+  { key:"CASA_NONNI", base:"CASA DEI NONNI", term:"nonni", speak:"casa dei nonni", gender:"f" },
+
+  // vacanze
+  { key:"MARE", base:"MARE", term:"mare", speak:"mare", gender:"m" },
+  { key:"SPIAGGIA", base:"SPIAGGIA", term:"spiaggia", speak:"spiaggia", gender:"f" },
+  { key:"MONTAGNA", base:"MONTAGNA", term:"montagna", speak:"montagna", gender:"f" },
+  { key:"LAGO", base:"LAGO", term:"lago", speak:"lago", gender:"m" },
+  { key:"CITTA", base:"CITTÀ", term:"citta", speak:"città", gender:"f" },
+  { key:"HOTEL", base:"HOTEL", term:"hotel", speak:"hotel", gender:"m" },
+  { key:"CAMPEGGIO", base:"CAMPEGGIO", term:"campeggio", speak:"campeggio", gender:"m" },
+  { key:"PISCINA", base:"PISCINA", term:"piscina", speak:"piscina", gender:"f" },
+  { key:"PARCO", base:"PARCO", term:"parco", speak:"parco", gender:"m" },
+  { key:"PARCO_GIOCHI", base:"PARCO GIOCHI", term:"parco giochi", speak:"parco giochi", gender:"m" }
+];
+
+/* Oggetti “preposizionati” già pronti (per lettura naturale e meno errori) */
+const PPs = [
+  { key:"AL_MARE", kind:"PP", label:"AL MARE", term:"mare", speak:"al mare" },
+  { key:"IN_MONTAGNA", kind:"PP", label:"IN MONTAGNA", term:"montagna", speak:"in montagna" },
+  { key:"AL_LAGO", kind:"PP", label:"AL LAGO", term:"lago", speak:"al lago" },
+  { key:"IN_PISCINA", kind:"PP", label:"IN PISCINA", term:"piscina", speak:"in piscina" },
+  { key:"IN_SPIAGGIA", kind:"PP", label:"IN SPIAGGIA", term:"spiaggia", speak:"in spiaggia" },
+  { key:"A_CASA_DEI_NONNI", kind:"PP", label:"A CASA DEI NONNI", term:"nonni", speak:"a casa dei nonni" }
+];
+
+const OBJECT_SETS = {
+  PLACES_ALL: [
+    ...PLACES_BASE.map(p => ({...p, kind:"PLACE"})),
+    ...PPs
+  ],
+
+  MEZZI_TRASPORTO: [
+    { key:"MACCHINA", kind:"NOUN", label:"IN MACCHINA", term:"macchina", speak:"in macchina" },
+    { key:"TRENO", kind:"NOUN", label:"IN TRENO", term:"treno", speak:"in treno" },
+    { key:"AEREO", kind:"NOUN", label:"IN AEREO", term:"aereo", speak:"in aereo" },
+    { key:"AUTOBUS", kind:"NOUN", label:"IN AUTOBUS", term:"autobus", speak:"in autobus" }
+  ],
+
+  COSA_VEDO: [
+    { key:"MONTAGNE", kind:"NOUN", label:"LE MONTAGNE", term:"montagna", speak:"le montagne" },
+    { key:"MARE", kind:"NOUN", label:"IL MARE", term:"mare", speak:"il mare" },
+    { key:"CASTELLO", kind:"NOUN", label:"IL CASTELLO", term:"castello", speak:"il castello" },
+    { key:"MUSEO", kind:"NOUN", label:"IL MUSEO", term:"museo", speak:"il museo" },
+    { key:"ANIMALI", kind:"NOUN", label:"GLI ANIMALI", term:"animali", speak:"gli animali" }
+  ],
+
+  COSA_FACCIO: [
+    { key:"FOTO", kind:"NOUN", label:"UNA FOTO", term:"fotografia", speak:"una foto" },
+    { key:"BAGNO", kind:"NOUN", label:"IL BAGNO", term:"bagno", speak:"il bagno" },
+    { key:"GITA", kind:"NOUN", label:"UNA GITA", term:"gita", speak:"una gita" },
+    { key:"CASTELLO_SABBIA", kind:"NOUN", label:"UN CASTELLO DI SABBIA", term:"castello", speak:"un castello di sabbia" },
+    { key:"ZAINO", kind:"NOUN", label:"LO ZAINO", term:"zaino", speak:"lo zaino" },
+    { key:"VALIGIA", kind:"NOUN", label:"LA VALIGIA", term:"valigia", speak:"la valigia" }
+  ],
+
+  GIOCHI: [
+    { key:"PALLA", kind:"NOUN", label:"A PALLA", term:"palla", speak:"a palla" },
+    { key:"SABBIA", kind:"NOUN", label:"CON LA SABBIA", term:"sabbia", speak:"con la sabbia" },
+    { key:"ACQUA", kind:"NOUN", label:"CON L'ACQUA", term:"acqua", speak:"con l'acqua" },
+    { key:"ALTALENA", kind:"NOUN", label:"ALL'ALTALENA", term:"altalena", speak:"all'altalena" }
+  ],
+
+  DOVE_ACQUA: [
+    { key:"IN_PISCINA", kind:"PP", label:"IN PISCINA", term:"piscina", speak:"in piscina" },
+    { key:"AL_MARE", kind:"PP", label:"AL MARE", term:"mare", speak:"al mare" },
+    { key:"AL_LAGO", kind:"PP", label:"AL LAGO", term:"lago", speak:"al lago" }
+  ],
+
+  CIBI_VACANZA: [
+    { key:"GELATO", kind:"NOUN", label:"IL GELATO", term:"gelato", speak:"il gelato" },
+    { key:"PIZZA", kind:"NOUN", label:"LA PIZZA", term:"pizza", speak:"la pizza" },
+    { key:"FRUTTA", kind:"NOUN", label:"LA FRUTTA", term:"frutta", speak:"la frutta" },
+    { key:"ACQUA", kind:"NOUN", label:"L'ACQUA", term:"acqua", speak:"l'acqua" }
+  ],
+
+  PREDICATES: [
+    { key:"FELICE", kind:"ADJ", base:"FELICE", term:"felice", speak:"felice",
+      forms:{ mS:"FELICE", fS:"FELICE", mP:"FELICI", fP:"FELICI" } },
+    { key:"STANCO", kind:"ADJ", base:"STANCO", term:"stanco", speak:"stanco",
+      forms:{ mS:"STANCO", fS:"STANCA", mP:"STANCHI", fP:"STANCHE" } },
+    { key:"ARRABBIATO", kind:"ADJ", base:"ARRABBIATO", term:"arrabbiato", speak:"arrabbiato",
+      forms:{ mS:"ARRABBIATO", fS:"ARRABBIATA", mP:"ARRABBIATI", fP:"ARRABBIATE" } }
+  ],
+
+  OTHER_COMPLEMENTS: [
+    { key:"", kind:"NONE", label:"(NESSUN ALTRO)", term:"" },
+    ...PPs,
+    { key:"INSIEME", kind:"PHRASE", label:"INSIEME", term:"insieme", speak:"insieme" },
+    { key:"DA_SOLO", kind:"PHRASE", label:"DA SOLO", term:"solo", speak:"da solo" },
+    { key:"CON_ALTRI_AMICI", kind:"PHRASE", label:"CON ALTRI AMICI", term:"amici", speak:"con altri amici" }
+  ]
+};
+
+const WHEN = [
+  { key:"", label:"(NESSUN QUANDO)", term:"", speak:"", tense:"PRES" },
+  { key:"ORA", label:"ORA", term:"ora", speak:"ora", tense:"PRES" },
+  { key:"ADESSO", label:"ADESSO", term:"adesso", speak:"adesso", tense:"PRES" },
+  { key:"PRIMA", label:"PRIMA", term:"prima", speak:"prima", tense:"PAST" },
+  { key:"IERI", label:"IERI", term:"ieri", speak:"ieri", tense:"PAST" },
+  { key:"DOPO", label:"DOPO", term:"dopo", speak:"dopo", tense:"FUT" },
+  { key:"DOMANI", label:"DOMANI", term:"domani", speak:"domani", tense:"FUT" }
+];
+
+/* =========================
+   PREPOSIZIONI AUTOMATICHE (solo per PLACE)
+   ========================= */
+function formatPlaceWithPrep(place, verbKey){
+  if(!place) return "";
+  if(place.kind==="PP") return place.label; // già pronto
+
+  const base = place.base;
+  const isCasa = place.key === "CASA";
+  const isScuola = place.key === "SCUOLA";
+  const isMare = place.key === "MARE";
+  const isLago = place.key === "LAGO";
+  const isHotel = place.key === "HOTEL";
+  const isCampeggio = place.key === "CAMPEGGIO";
+
+  if(verbKey==="ANDARE" || verbKey==="PARTIRE" || verbKey==="TORNARE"){
+    if(isCasa) return "A CASA";
+    if(isScuola) return "A SCUOLA";
+    if(isMare) return "AL MARE";
+    if(isLago) return "AL LAGO";
+    if(isHotel) return "IN HOTEL";
+    if(isCampeggio) return "IN CAMPEGGIO";
+    if(place.key==="CITTA") return "IN CITTÀ";
+    if(place.key==="MONTAGNA") return "IN MONTAGNA";
+    return "IN " + base;
+  }
+
+  if(verbKey==="USCIRE"){
+    if(isCasa) return "DA CASA";
+    if(isScuola) return "DA SCUOLA";
+    if(isMare) return "DAL MARE";
+    if(isLago) return "DAL LAGO";
+    return "DA " + base;
+  }
+
+  if(verbKey==="ESSERE"){
+    if(isCasa) return "A CASA";
+    if(isScuola) return "A SCUOLA";
+    if(isMare) return "AL MARE";
+    if(isLago) return "AL LAGO";
+    if(place.key==="MONTAGNA") return "IN MONTAGNA";
+    if(place.key==="CITTA") return "IN CITTÀ";
+    if(isHotel) return "IN HOTEL";
+    return "IN " + base;
+  }
+
+  return "IN " + base;
+}
+
+/* =========================
+   ARASAAC (anti-crash + cache)
+   ========================= */
+const ARASAAC_LANG = "it";
+const ARASAAC_SEARCH = (term)=>`https://api.arasaac.org/api/pictograms/${ARASAAC_LANG}/search/${encodeURIComponent(term)}`;
+const ARASAAC_IMG = (id)=>`https://api.arasaac.org/api/pictograms/${id}?download=false`;
+const cache = new Map();
+
+async function getPictogramUrl(term){
+  if(!term) return null;
+  if(cache.has(term)) return cache.get(term);
+  try{
+    const res = await fetch(ARASAAC_SEARCH(term));
+    if(!res.ok){ cache.set(term,null); return null; }
+    const data = await res.json();
+    if(!Array.isArray(data) || data.length===0){ cache.set(term,null); return null; }
+    const id = data[0]._id;
+    const url = ARASAAC_IMG(id);
+    cache.set(term,url);
+    return url;
+  }catch(e){
+    cache.set(term,null);
+    return null;
+  }
+}
+
+async function makeOptionCard(item, selected, onPick, computedLabel=null){
+  const label = (computedLabel ?? item.label ?? item.base ?? "");
+  const term = item.term || "";
+  const card = el("button",{class:"opt"+(selected?" sel":""),type:"button"});
+  const pic = el("div",{class:"pic"});
+  const url = await getPictogramUrl(term);
+  if(url) pic.appendChild(el("img",{src:url,alt:label}));
+  const lbl = el("div",{class:"lbl",html:label});
+  card.appendChild(pic);
+  card.appendChild(el("div",{},[lbl]));
+  card.addEventListener("click", ()=>onPick(item));
+  return card;
+}
+
+/* =========================
+   STATE + UI
+   ========================= */
+const state = {
+  step:1,
+  subject:null,
+  verb:null,
+  object:null,
+  other:null,
+  togetherWith:null,
+  more:null,
+  when:null,
+  sub:"" // "", "WITHWHO", "MORE"
+};
+
+const qtext = document.getElementById("qtext");
+const qdot = document.getElementById("qdot");
+const grid = document.getElementById("grid");
+const hint = document.getElementById("hint");
+const strip = document.getElementById("strip");
+const sentence = document.getElementById("sentence");
+const tenseInfo = document.getElementById("tenseInfo");
+const err = document.getElementById("err");
+
+const btnBack = document.getElementById("btnBack");
+const btnReset = document.getElementById("btnReset");
+const btnSkipOther = document.getElementById("btnSkipOther");
+const btnSkipWhen = document.getElementById("btnSkipWhen");
+const btnSpeak = document.getElementById("btnSpeak");
+const btnSavePng = document.getElementById("btnSavePng");
+const btnClearSaved = document.getElementById("btnClearSaved");
+
+const savedGrid = document.getElementById("savedGrid");
+const savedCount = document.getElementById("savedCount");
+
+btnReset.addEventListener("click", resetAll);
+btnBack.addEventListener("click", goBack);
+btnSkipOther.addEventListener("click", ()=>{
+  state.other=null; state.togetherWith=null; state.more=null; state.sub="";
+  state.step=5; renderAll();
+});
+btnSkipWhen.addEventListener("click", ()=>{ state.when=null; state.step=6; renderAll(); });
+btnSpeak.addEventListener("click", speakSentence);
+btnSavePng.addEventListener("click", savePng);
+btnClearSaved.addEventListener("click", clearSaved);
+
+function setError(msg){
+  if(!msg){ err.classList.add("hide"); err.textContent=""; return; }
+  err.classList.remove("hide");
+  err.textContent=msg;
+}
+
+function resetAll(){
+  stopSpeaking();
+  state.step=1;
+  state.subject=null; state.verb=null; state.object=null;
+  state.other=null; state.togetherWith=null; state.more=null;
+  state.when=null; state.sub="";
+  renderAll();
+}
+
+function goBack(){
+  stopSpeaking();
+  if(state.step===4 && state.sub==="MORE"){
+    state.more=null; state.sub="WITHWHO"; renderAll(); return;
+  }
+  if(state.step===4 && state.sub==="WITHWHO"){
+    state.togetherWith=null; state.sub=""; renderAll(); return;
+  }
+
+  if(state.step<=1) return;
+  state.step -= 1;
+
+  if(state.step < 6) state.when=null;
+  if(state.step < 5){ state.other=null; state.togetherWith=null; state.more=null; state.sub=""; }
+  if(state.step < 4) state.object=null;
+  if(state.step < 3) state.verb=null;
+  if(state.step < 2) state.subject=null;
+
+  renderAll();
+}
+
+/* =========================
+   TEMPI
+   ========================= */
+function chosenTense(){
+  if(!state.when || !state.when.key) return "PRES";
+  return state.when.tense || "PRES";
+}
+function auxForVerb(verb){
+  if(!verb) return null;
+  if(verb.type==="COP" && verb.past && verb.past.aux==="copula") return "copula";
+  return (verb.past && verb.past.aux) ? verb.past.aux : null;
+}
+function participleWithAgreement(stem, subj){
+  const g = subj.gender || "m";
+  const n = subj.number || "S";
+  const end = (n==="S") ? (g==="f" ? "A" : "O") : (g==="f" ? "E" : "I");
+  return stem + end;
+}
+function pastProssimo(verb, subj){
+  const p = subj.person || 3;
+  if(verb.type==="COP" && verb.past && verb.past.aux==="copula"){
+    return verb.past.form[p] || verb.past.form[3];
+  }
+  const aux = auxForVerb(verb);
+  if(aux==="avere"){
+    const have = {1:"HO",2:"HAI",3:"HA"};
+    const part = (verb.past && verb.past.part) ? (verb.past.part + "O") : "";
+    return `${have[p]||"HA"} ${part}`.trim();
+  }
+  if(aux==="essere"){
+    const be = {1:"SONO",2:"SEI",3:"È"};
+    const stem = (verb.past && verb.past.part) ? verb.past.part : "";
+    const part = participleWithAgreement(stem, subj);
+    return `${be[p]||"È"} ${part}`.trim();
+  }
+  return (verb.pres && verb.pres[p]) ? verb.pres[p] : (verb.label||"");
+}
+function verbSurface(){
+  if(!state.verb || !state.subject) return null;
+  const t = chosenTense();
+  const p = state.subject.person || 3;
+  if(t==="PAST") return pastProssimo(state.verb, state.subject);
+  if(t==="FUT") return (state.verb.fut && state.verb.fut[p]) ? state.verb.fut[p] : (state.verb.label||"");
+  return (state.verb.pres && state.verb.pres[p]) ? state.verb.pres[p] : (state.verb.label||"");
+}
+
+/* =========================
+   LABEL
+   ========================= */
+function objectLabelForUI(obj){
+  if(!obj) return "";
+  if(obj.kind==="PP") return obj.label;
+  if(obj.kind==="PLACE") return formatPlaceWithPrep(obj, state.verb?.key);
+  if(obj.kind==="ADJ" || obj.kind==="INV"){
+    const g = state.subject?.gender || "m";
+    const n = state.subject?.number || "S";
+    const key = (g==="f" ? "f" : "m") + (n==="S" ? "S" : "P");
+    return obj.forms?.[key] || obj.base || obj.label || "";
+  }
+  return obj.label || obj.base || "";
+}
+function otherLabelForUI(other){
+  if(!other) return "";
+  if(other.kind==="PP") return other.label;
+  if(other.kind==="PLACE") return formatPlaceWithPrep(other, state.verb?.key);
+  return other.label || other.base || "";
+}
+function otherSpeakForVoice(other){
+  if(!other) return "";
+  if(other.kind==="PP") return (other.speak || other.label).toLowerCase();
+  if(other.kind==="PLACE") return formatPlaceWithPrep(other, state.verb?.key).toLowerCase();
+  return (speakOf(other) || otherLabelForUI(other)).toLowerCase();
+}
+
+function buildSentence(){
+  if(!state.subject) return "SCEGLI: CHI?";
+  if(!state.verb) return `${state.subject.label} …`;
+
+  const v = verbSurface();
+  const obj = state.object ? objectLabelForUI(state.object) : "…";
+  const other = state.other ? (" " + otherLabelForUI(state.other)) : "";
+  const together = state.togetherWith ? (" " + state.togetherWith.label) : "";
+  const more = state.more ? (" " + otherLabelForUI(state.more)) : "";
+  const w = (state.when && state.when.key) ? (" " + state.when.label) : "";
+  return `${state.subject.label} ${v} ${obj}${other}${together}${more}${w}`.trim().replace(/\s+/g," ");
+}
+
+/* ✅ LETTURA NATURALE IN ITALIANO (sempre) */
+function buildSpeakText(){
+  if(!state.subject) return "Scegli chi.";
+  if(!state.verb) return (speakOf(state.subject) || state.subject.label).toLowerCase();
+
+  const subj = (speakOf(state.subject) || state.subject.label).toLowerCase();
+  const v = (verbSurface() || "").toLowerCase();
+
+  let obj = "";
+  if(state.object){
+    if(state.object.kind==="PP") obj = (state.object.speak || state.object.label).toLowerCase();
+    else if(state.object.kind==="PLACE") obj = formatPlaceWithPrep(state.object, state.verb?.key).toLowerCase();
+    else obj = (speakOf(state.object) || objectLabelForUI(state.object)).toLowerCase();
+  }
+
+  const other = state.other ? (" " + otherSpeakForVoice(state.other)) : "";
+  const together = state.togetherWith ? (" " + (state.togetherWith.speak || state.togetherWith.label).toLowerCase()) : "";
+  const more = state.more ? (" " + otherSpeakForVoice(state.more)) : "";
+  const w = (state.when && state.when.key) ? (" " + (speakOf(state.when)||state.when.label).toLowerCase()) : "";
+
+  return `${subj} ${v} ${obj}${other}${together}${more}${w}`.trim().replace(/\s+/g," ");
+}
+
+async function renderOptions(items, selected, onPick, labelFn=null){
+  grid.innerHTML = "";
+  const frag = document.createDocumentFragment();
+  for(const it of items){
+    const sel = selected && selected.key === it.key;
+    const computed = labelFn ? labelFn(it) : null;
+    const node = await makeOptionCard(it, sel, onPick, computed);
+    frag.appendChild(node);
+  }
+  grid.appendChild(frag);
+}
+
+async function renderStrip(){
+  strip.innerHTML = "";
+  const tokens = [];
+  if(state.subject) tokens.push({label:state.subject.label, term:state.subject.term});
+  if(state.verb) tokens.push({label:verbSurface(), term:state.verb.term});
+  if(state.object) tokens.push({label:objectLabelForUI(state.object), term:state.object.term});
+  if(state.other) tokens.push({label:otherLabelForUI(state.other), term:state.other.term});
+  if(state.togetherWith) tokens.push({label:state.togetherWith.label, term:state.togetherWith.term});
+  if(state.more) tokens.push({label:otherLabelForUI(state.more), term:state.more.term});
+  if(state.when && state.when.key) tokens.push({label:state.when.label, term:state.when.term});
+
+  if(tokens.length===0){
+    strip.appendChild(el("div",{class:"meta",html:"LA STRISCIA SI COMPONE MAN MANO."}));
+    return;
+  }
+
+  for(const tk of tokens){
+    const token = el("div",{class:"token"});
+    const tPic = el("div",{class:"tPic"});
+    const url = await getPictogramUrl(tk.term);
+    if(url) tPic.appendChild(el("img",{src:url,alt:tk.label}));
+    token.appendChild(tPic);
+    token.appendChild(el("div",{class:"tLbl",html:String(tk.label).toUpperCase()}));
+    strip.appendChild(token);
+  }
+}
+
+function isSentenceComplete(){ return !!(state.subject && state.verb && state.object); }
+
+function updateMeta(){
+  btnBack.disabled = (state.step<=1);
+  btnSkipOther.classList.toggle("hide", !(state.step===4));
+  btnSkipWhen.classList.toggle("hide", !(state.step===5));
+
+  const t = chosenTense();
+  if(t==="PAST") tenseInfo.textContent = "PASSATO PROSSIMO";
+  else if(t==="FUT") tenseInfo.textContent = "FUTURO SEMPLICE";
+  else if(state.when && state.when.key) tenseInfo.textContent = "PRESENTE";
+  else tenseInfo.textContent = "";
+
+  qdot.classList.toggle("ok", state.step>=6);
+
+  const complete = isSentenceComplete();
+  btnSpeak.disabled = !complete;
+  btnSavePng.disabled = !complete;
+
+  btnClearSaved.disabled = (savedItems.length===0);
+  savedCount.textContent = String(savedItems.length);
+}
+
+async function renderStep(){
+  setError("");
+
+  if(state.step===1){
+    qtext.textContent = "CHI?";
+    hint.textContent = "SCEGLI CHI PARLA (TU, IO, NOI, LA MIA FAMIGLIA...).";
+    await renderOptions(SUBJECTS, state.subject, (it)=>{
+      stopSpeaking();
+      state.subject = it;
+      state.verb = null; state.object=null;
+      state.other=null; state.togetherWith=null; state.more=null;
+      state.when=null; state.sub="";
+      state.step = 2;
+      renderAll();
+    });
+    return;
+  }
+
+  if(state.step===2){
+    qtext.textContent = "COSA FA?";
+    hint.textContent = "SCEGLI L'AZIONE (ANDARE, PARTIRE, VEDERE, FARE...).";
+    await renderOptions(VERBS_ALL, state.verb, (it)=>{
+      stopSpeaking();
+      state.verb = it;
+      state.object=null;
+      state.other=null; state.togetherWith=null; state.more=null;
+      state.when=null; state.sub="";
+      state.step = 3;
+      renderAll();
+    });
+    return;
+  }
+
+  if(state.step===3){
+    qtext.textContent = "COSA?";
+    hint.textContent = "SCEGLI IL LUOGO / OGGETTO (VACANZE, SCUOLA, CASA...).";
+    const list = OBJECT_SETS[state.verb?.objectSet || "PLACES_ALL"] || [];
+    await renderOptions(list, state.object, (it)=>{
+      stopSpeaking();
+      state.object = it;
+      state.other=null; state.togetherWith=null; state.more=null;
+      state.sub="";
+      state.step = 4;
+      renderAll();
+    }, (it)=>objectLabelForUI(it));
+    return;
+  }
+
+  if(state.step===4){
+    if(state.sub==="WITHWHO"){
+      qtext.textContent = "A CHI?";
+      hint.textContent = "SE HAI SCELTO “INSIEME”, ORA PUOI DIRE CON CHI.";
+      await renderOptions(WITH_WHO, state.togetherWith, (it)=>{
+        stopSpeaking();
+        state.togetherWith = it;
+        state.sub = "MORE";
+        renderAll();
+      });
+      return;
+    }
+
+    if(state.sub==="MORE"){
+      qtext.textContent = "ALTRI COMPLEMENTI?";
+      hint.textContent = "SE VUOI AGGIUNGI UN'ALTRA PARTE (OPPURE NESSUN ALTRO).";
+      const list = OBJECT_SETS.OTHER_COMPLEMENTS;
+      await renderOptions(list, state.more, (it)=>{
+        stopSpeaking();
+        state.more = it.key ? it : null;
+        state.sub = "";
+        state.step = 5;
+        renderAll();
+      }, (it)=>otherLabelForUI(it));
+      return;
+    }
+
+    qtext.textContent = "ALTRO?";
+    hint.textContent = "PUOI DIRE “INSIEME” (E POI A CHI) O AGGIUNGERE ALTRO.";
+    const list = OBJECT_SETS.OTHER_COMPLEMENTS;
+    await renderOptions(list, state.other, (it)=>{
+      stopSpeaking();
+      if(!it.key){
+        state.other = null;
+        state.togetherWith = null;
+        state.more = null;
+        state.sub = "";
+        state.step = 5;
+        renderAll();
+        return;
+      }
+
+      state.other = it;
+
+      if(it.key==="INSIEME"){
+        state.togetherWith = null;
+        state.more = null;
+        state.sub = "WITHWHO";
+        renderAll();
+        return;
+      }
+
+      state.togetherWith = null;
+      state.more = null;
+      state.sub = "MORE";
+      renderAll();
+    }, (it)=>otherLabelForUI(it));
+    return;
+  }
+
+  if(state.step===5){
+    qtext.textContent = "QUANDO?";
+    hint.textContent = "ORA/ADESSO • PRIMA/IERI (PASSATO) • DOPO/DOMANI (FUTURO).";
+    await renderOptions(WHEN, state.when, (it)=>{
+      stopSpeaking();
+      state.when = it.key ? it : null;
+      state.step = 6;
+      renderAll();
+    });
+    return;
+  }
+
+  qtext.textContent = "FRASE PRONTA";
+  hint.textContent = "PUOI LEGGERE O SALVARE IN PNG.";
+  grid.innerHTML = "";
+}
+
+/* =========================
+   VOCE (UI)
+   ========================= */
+const langSelect = document.getElementById("langSelect");
+const voiceSelect = document.getElementById("voiceSelect");
+const btnTestVoice = document.getElementById("btnTestVoice");
+
+const LANGS = [
+  { code:"it-IT", label:"ITALIANO" },
+  { code:"en-US", label:"INGLESE" },
+  { code:"fr-FR", label:"FRANCESE" },
+  { code:"es-ES", label:"SPAGNOLO" }
+];
+
+function fillLangSelect(){
+  langSelect.innerHTML = "";
+  const saved = localStorage.getItem("caa_lang") || "it-IT";
+  for(const l of LANGS){
+    const opt = document.createElement("option");
+    opt.value = l.code;
+    opt.textContent = l.label;
+    if(l.code === saved) opt.selected = true;
+    langSelect.appendChild(opt);
+  }
+}
+fillLangSelect();
+
+function getAllVoices(){ return window.speechSynthesis?.getVoices?.() || []; }
+function scoreVoice(v){
+  const name = (v.name||"").toLowerCase();
+  let s = 0;
+  if(name.includes("google")) s += 6;
+  if(name.includes("microsoft")) s += 5;
+  if(name.includes("natural")) s += 5;
+  if(name.includes("neural")) s += 5;
+  if(name.includes("premium")) s += 3;
+  return s;
+}
+function fillVoiceSelectForLang(langCode){
+  const voices = getAllVoices();
+  const prefix = (langCode || "it-IT").split("-")[0].toLowerCase();
+  const filtered = voices
+    .filter(v => ((v.lang||"").toLowerCase().startsWith(prefix)))
+    .sort((a,b)=> scoreVoice(b)-scoreVoice(a) || (a.name||"").localeCompare(b.name||""));
+
+  voiceSelect.innerHTML = "";
+  if(!filtered.length){
+    const opt = document.createElement("option");
+    opt.value = "";
+    opt.textContent = "VOCE DI SISTEMA";
+    voiceSelect.appendChild(opt);
+    voiceSelect.disabled = true;
+    return;
+  }
+  voiceSelect.disabled = false;
+  const top = filtered.slice(0, 6);
+  const savedVoice = localStorage.getItem("caa_voice_uri") || "";
+  top.forEach(v=>{
+    const opt = document.createElement("option");
+    opt.value = v.voiceURI;
+    opt.textContent = v.name;
+    if(savedVoice && v.voiceURI === savedVoice) opt.selected = true;
+    voiceSelect.appendChild(opt);
+  });
+  if(!voiceSelect.value) voiceSelect.value = top[0].voiceURI;
+}
+function getSelectedVoice(){
+  const uri = voiceSelect.value;
+  const voices = getAllVoices();
+  const v = voices.find(x=>x.voiceURI===uri);
+  return v || voices[0] || null;
+}
+
+langSelect.addEventListener("change", ()=>{
+  localStorage.setItem("caa_lang", langSelect.value);
+  localStorage.removeItem("caa_voice_uri");
+  fillVoiceSelectForLang(langSelect.value);
+});
+voiceSelect.addEventListener("change", ()=>{
+  localStorage.setItem("caa_voice_uri", voiceSelect.value);
+});
+
+btnTestVoice.addEventListener("click", ()=>{
+  stopSpeaking();
+  const u = new SpeechSynthesisUtterance("Prova voce.");
+  u.lang = "it-IT";
+  const v = getSelectedVoice();
+  if(v) u.voice = v;
+  u.rate = 0.95;
+  try{ window.speechSynthesis.speak(u); }catch(e){}
+});
+
+if ("speechSynthesis" in window){
+  window.speechSynthesis.onvoiceschanged = () => fillVoiceSelectForLang(langSelect.value || "it-IT");
+}
+fillVoiceSelectForLang(langSelect.value || "it-IT");
+
+/* ✅ lettura frase SEMPRE in ITALIANO */
+function speakSentence(){
+  if(!isSentenceComplete()) return;
+  stopSpeaking();
+  const u = new SpeechSynthesisUtterance(buildSpeakText());
+  u.lang = "it-IT";
+  const v = getSelectedVoice();
+  if(v) u.voice = v;
+  u.rate = 0.95;
+  try{ window.speechSynthesis.speak(u); }
+  catch(e){ setError("LETTURA VOCALE NON DISPONIBILE SU QUESTO BROWSER."); }
+}
+
+/* =========================
+   PNG
+   ========================= */
+async function loadImageSafe(url){
+  return new Promise((resolve)=>{
+    if(!url) return resolve(null);
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = ()=>resolve(img);
+    img.onerror = ()=>resolve(null);
+    img.src = url;
+  });
+}
+function downloadDataUrl(dataUrl, filename){
+  const a = document.createElement("a");
+  a.href = dataUrl;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+function safeFilename(str){
+  return str.toLowerCase()
+    .replace(/[^a-z0-9àèéìòù\s-]/gi,"")
+    .trim()
+    .replace(/\s+/g,"-")
+    .slice(0,70) || "frase";
+}
+function roundRect(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+
+async function buildPngDataUrl(){
+  const tokens = [];
+  tokens.push({label: state.subject.label, term: state.subject.term});
+  tokens.push({label: verbSurface(), term: state.verb.term});
+  if(state.object) tokens.push({label:objectLabelForUI(state.object), term: state.object.term});
+  if(state.other) tokens.push({label:otherLabelForUI(state.other), term: state.other.term});
+  if(state.togetherWith) tokens.push({label:state.togetherWith.label, term:state.togetherWith.term});
+  if(state.more) tokens.push({label:otherLabelForUI(state.more), term: state.more.term});
+  if(state.when && state.when.key) tokens.push({label: state.when.label, term: state.when.term});
+
+  const tokenImgs = [];
+  for(const t of tokens){
+    const url = await getPictogramUrl(t.term);
+    const img = await loadImageSafe(url);
+    tokenImgs.push({...t, img});
+  }
+
+  const pad = 24, boxH = 86, icon = 56, iconPad = 12, tokenPadX = 18, gap = 14, radius = 16;
+  const fontToken = "900 18px Arial";
+  const fontSentence = "900 26px Arial";
+  const fontSmall = "900 14px Arial";
+
+  const measureCanvas = document.createElement("canvas");
+  const mctx = measureCanvas.getContext("2d");
+  mctx.font = fontToken;
+
+  const tokenWidths = tokenImgs.map(t=>{
+    const wText = mctx.measureText(String(t.label).toUpperCase()).width;
+    const w = (icon + iconPad + wText + tokenPadX*2);
+    return Math.max(w, 240);
+  });
+
+  const maxW = 1200;
+  let rows = [], cur = [], curW = 0;
+  for(let i=0;i<tokenImgs.length;i++){
+    const w = tokenWidths[i];
+    const add = (cur.length===0 ? 0 : gap) + w;
+    if(curW + add > maxW && cur.length>0){
+      rows.push(cur); cur=[i]; curW=w;
+    }else{
+      cur.push(i); curW += add;
+    }
+  }
+  if(cur.length) rows.push(cur);
+  const tokensAreaH = rows.length * boxH + (rows.length-1)*gap;
+
+  const sent = buildSentence().toUpperCase();
+  mctx.font = fontSentence;
+  const sentW = mctx.measureText(sent).width;
+
+  const footer1 = "Copyright: © 2026 Sara Corazza ( www.saracorazza.com) – Pedagogista. Uso educativo. Vietata la riproduzione e la redistribuzione non autorizzata.";
+  const footer2 = "ARASAAC: Pittogrammi © ARASAAC (http://www.arasaac.org), autore Sergio Palao, licenza CC BY-NC-SA, proprietà del Governo di Aragona.";
+
+  mctx.font = "900 14px Arial";
+  const f1W = mctx.measureText(footer1.toUpperCase()).width;
+  const f2W = mctx.measureText(footer2.toUpperCase()).width;
+
+  const contentW = Math.max(
+    rows.reduce((best,row)=>{
+      let w=0;
+      for(let k=0;k<row.length;k++) w += (k===0?0:gap) + tokenWidths[row[k]];
+      return Math.max(best,w);
+    },0),
+    sentW + pad*2,
+    f1W + pad*2,
+    f2W + pad*2
+  );
+
+  const footerH = 80;
+  const canvasW = Math.ceil(contentW + pad*2);
+  const canvasH = Math.ceil(pad*2 + tokensAreaH + 18 + 64 + 18 + footerH + pad);
+
+  const canvas = document.createElement("canvas");
+  canvas.width = canvasW;
+  canvas.height = canvasH;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0,0,canvasW,canvasH);
+
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "left";
+  ctx.font = fontToken;
+
+  const x0 = pad, y0 = pad;
+  for(let r=0;r<rows.length;r++){
+    let x = x0;
+    const y = y0 + r*(boxH+gap);
+
+    for(let k=0;k<rows[r].length;k++){
+      const idx = rows[r][k];
+      const w = tokenWidths[idx];
+      const t = tokenImgs[idx];
+
+      ctx.strokeStyle = "#e7e7e7";
+      ctx.lineWidth = 2;
+      roundRect(ctx, x,y,w,boxH,radius);
+      ctx.stroke();
+
+      const ix = x + tokenPadX;
+      const iy = y + (boxH - icon)/2;
+
+      ctx.strokeStyle = "#e7e7e7";
+      ctx.lineWidth = 2;
+      roundRect(ctx, ix,iy,icon,icon,14);
+      ctx.stroke();
+
+      if(t.img){
+        ctx.drawImage(t.img, ix+4, iy+4, icon-8, icon-8);
+      }else{
+        ctx.fillStyle = "#f6f6f6";
+        roundRect(ctx, ix+2, iy+2, icon-4, icon-4, 12);
+        ctx.fill();
+        ctx.fillStyle = "#111";
+        ctx.font = fontSmall;
+        ctx.fillText("?", ix + icon/2 - 4, iy + icon/2);
+        ctx.font = fontToken;
+      }
+
+      ctx.fillStyle = "#111";
+      const tx = ix + icon + iconPad;
+      const ty = y + boxH/2;
+      ctx.fillText(String(t.label).toUpperCase(), tx, ty);
+
+      x += w + gap;
+    }
+  }
+
+  const sY = y0 + tokensAreaH + 18, sH = 64, sX = pad, sW = canvasW - pad*2;
+  ctx.strokeStyle = "#e7e7e7";
+  ctx.lineWidth = 2;
+  roundRect(ctx,sX,sY,sW,sH,18);
+  ctx.stroke();
+
+  ctx.fillStyle = "#111";
+  ctx.font = fontSentence;
+  ctx.fillText(sent, sX + 18, sY + sH/2);
+
+  const fy = canvasH - footerH - 10;
+  ctx.fillStyle = "#666";
+  ctx.font = "900 14px Arial";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText(footer1.toUpperCase(), pad, fy + 54);
+  ctx.fillText(footer2.toUpperCase(), pad, fy + 72);
+
+  return canvas.toDataURL("image/png");
+}
+
+async function savePng(){
+  if(!isSentenceComplete()) return;
+  setError("");
+  try{
+    btnSavePng.disabled = true;
+    const dataUrl = await buildPngDataUrl();
+    const name = `CAA-${safeFilename(buildSentence())}.png`;
+    downloadDataUrl(dataUrl, name);
+    addSaved(dataUrl, buildSentence().toUpperCase());
+  }catch(e){
+    setError("NON RIESCO A GENERARE IL PNG.");
+  }finally{
+    btnSavePng.disabled = !isSentenceComplete();
+    updateMeta();
+  }
+}
+
+/* =========================
+   SALVATI
+   ========================= */
+let savedItems = [];
+function addSaved(dataUrl, caption){ savedItems.unshift({dataUrl, caption}); renderSaved(); }
+function clearSaved(){ savedItems = []; renderSaved(); }
+function renderSaved(){
+  savedGrid.innerHTML = "";
+  const frag = document.createDocumentFragment();
+  for(const it of savedItems){
+    const box = el("div",{class:"thumb"});
+    box.appendChild(el("img",{src:it.dataUrl,alt:it.caption}));
+    box.appendChild(el("div",{class:"cap",html:it.caption}));
+    frag.appendChild(box);
+  }
+  savedGrid.appendChild(frag);
+  updateMeta();
+}
+
+/* =========================
+   FLOW
+   ========================= */
+async function renderAll(){
+  sentence.textContent = buildSentence();
+  await renderStrip();
+  await renderStep();
+  updateMeta();
+}
+
+updateMeta();
+renderAll();
+</script>
+</body>
+</html>
